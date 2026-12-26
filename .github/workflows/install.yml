@@ -1,0 +1,22 @@
+name: Install
+# Installs the package on a clean Mac the way the README says.
+on:
+  workflow_dispatch:
+  push: { branches: [main], paths: [Formula/**, .github/workflows/install.yml] }
+permissions: { contents: read }
+jobs:
+  homebrew:
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: brew install maralski/tap/dory2-metal
+      - run: brew test maralski/tap/dory2-metal
+      - run: dory --version && dory info && codesign --verify --strict "$(brew --prefix dory2-metal)/bin/dory"
+      - name: Notarized by Apple
+        run: spctl --assess --type open --context context:primary-signature -v "$(brew --prefix dory2-metal)/bin/dory"
+  audit:
+    runs-on: macos-26
+    steps:
+      - run: brew tap maralski/tap && brew trust --formula maralski/tap/dory2-metal
+      - run: brew audit --strict --online maralski/tap/dory2-metal
+      - run: brew livecheck maralski/tap/dory2-metal
