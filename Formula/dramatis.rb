@@ -1,8 +1,8 @@
 class Dramatis < Formula
   desc "Gives every coding agent its own voice, made on Apple silicon Macs"
   homepage "https://github.com/maralski/dramatis"
-  url "https://github.com/maralski/dramatis/releases/download/v0.1.0/dramatis-0.1.0-macos-arm64.zip"
-  sha256 "f351b206b329cef48051a375525d65dfa6feff2a89b794b50767bb3568c2068e"
+  url "https://github.com/maralski/dramatis/releases/download/v0.2.0/dramatis-0.2.0-macos-arm64.zip"
+  sha256 "9354a9d534459e44eb8732d741fe4ed04cbbd4527869cb5805df3b6d817905f1"
   license "Apache-2.0"
 
   depends_on arch: :arm64
