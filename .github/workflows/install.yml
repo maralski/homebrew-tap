@@ -14,9 +14,9 @@ jobs:
       - uses: Homebrew/actions/setup-homebrew@main
       - run: brew style maralski/tap
       - run: brew readall --os=all --arch=all maralski/tap
-      - run: brew audit --strict --online maralski/tap/dory2-metal && brew audit --cask --strict --online maralski/tap/dramatis
-      - name: The published files have the right checksums
-        run: brew fetch maralski/tap/dory2-metal && brew fetch --cask --os=sequoia --arch=arm64 maralski/tap/dramatis
+      - run: brew audit --strict --online maralski/tap/dory2-metal
+      - name: The published file has the checksum of the formula
+        run: brew fetch maralski/tap/dory2-metal
       - name: The newest releases are offered
         run: brew livecheck --json maralski/tap/dory2-metal maralski/tap/dramatis | tee /dev/stderr | jq -e 'length > 0 and all(.version.outdated == false)'
   homebrew:
@@ -29,6 +29,7 @@ jobs:
         uses: Homebrew/actions/setup-homebrew@main
       - run: brew install maralski/tap/dory2-metal && brew install --cask maralski/tap/dramatis
       - run: brew test maralski/tap/dory2-metal
+      - run: brew audit --cask --strict --online maralski/tap/dramatis   # not on Linux: Homebrew fails to load casks for macOS there
       - run: dory --version && dory info && codesign --verify --strict "$(brew --prefix dory2-metal)/bin/dory"
       - run: dramatis --version && codesign --verify --deep --strict /Applications/Dramatis.app
       - name: Notarized by Apple
