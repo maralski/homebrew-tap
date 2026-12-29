@@ -1,8 +1,8 @@
 name: Install
-# Checks the formulas, then installs the packages on clean Macs the way the README says.
+# Checks the formula and the cask, then installs the packages on clean Macs the way the README says.
 on:
   workflow_dispatch:
-  push: { branches: [main], paths: &files [Formula/**, .github/workflows/install.yml] }
+  push: { branches: [main], paths: &files [Formula/**, Casks/**, .github/workflows/install.yml] }
   pull_request: { paths: *files }
   schedule: [{ cron: "17 4 * * 1" }]                                # on Mondays: a new Homebrew or macOS can break it, too
 permissions: { contents: read }
@@ -14,10 +14,10 @@ jobs:
       - uses: Homebrew/actions/setup-homebrew@main
       - run: brew style maralski/tap
       - run: brew readall --os=all --arch=all maralski/tap
-      - run: brew audit --strict --online maralski/tap/dory2-metal maralski/tap/dramatis
-      - name: The published files have the checksums of the formulas
-        run: brew fetch maralski/tap/dory2-metal maralski/tap/dramatis
-      - name: The formulas have the newest releases
+      - run: brew audit --strict --online maralski/tap/dory2-metal && brew audit --cask --strict --online maralski/tap/dramatis
+      - name: The published files have the right checksums
+        run: brew fetch maralski/tap/dory2-metal && brew fetch --cask --os=sequoia --arch=arm64 maralski/tap/dramatis
+      - name: The newest releases are offered
         run: brew livecheck --json maralski/tap/dory2-metal maralski/tap/dramatis | tee /dev/stderr | jq -e 'length > 0 and all(.version.outdated == false)'
   homebrew:
     needs: formula
@@ -27,9 +27,9 @@ jobs:
     steps:
       - if: github.ref != 'refs/heads/main'                         # otherwise Homebrew fetches the tap itself, as it does for users
         uses: Homebrew/actions/setup-homebrew@main
-      - run: brew install maralski/tap/dory2-metal maralski/tap/dramatis
-      - run: brew test maralski/tap/dory2-metal maralski/tap/dramatis
+      - run: brew install maralski/tap/dory2-metal && brew install --cask maralski/tap/dramatis
+      - run: brew test maralski/tap/dory2-metal
       - run: dory --version && dory info && codesign --verify --strict "$(brew --prefix dory2-metal)/bin/dory"
-      - run: dramatis --version && codesign --verify --strict "$(brew --prefix dramatis)/bin/dramatis"
+      - run: dramatis --version && codesign --verify --deep --strict /Applications/Dramatis.app
       - name: Notarized by Apple
-        run: spctl --assess --type open --context context:primary-signature -v "$(brew --prefix dory2-metal)/bin/dory" "$(brew --prefix dramatis)/bin/dramatis"
+        run: spctl --assess --type open --context context:primary-signature -v "$(brew --prefix dory2-metal)/bin/dory" && spctl --assess --type execute -v /Applications/Dramatis.app
