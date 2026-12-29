@@ -1,5 +1,5 @@
 name: Install
-# Checks the formula, then installs the package on clean Macs the way the README says.
+# Checks the formulas, then installs the packages on clean Macs the way the README says.
 on:
   workflow_dispatch:
   push: { branches: [main], paths: &files [Formula/**, .github/workflows/install.yml] }
@@ -14,11 +14,11 @@ jobs:
       - uses: Homebrew/actions/setup-homebrew@main
       - run: brew style maralski/tap
       - run: brew readall --os=all --arch=all maralski/tap
-      - run: brew audit --strict --online maralski/tap/dory2-metal
-      - name: The published file has the checksum of the formula
-        run: brew fetch maralski/tap/dory2-metal
-      - name: The formula has the newest release
-        run: brew livecheck --json maralski/tap/dory2-metal | tee /dev/stderr | jq -e 'length > 0 and all(.version.outdated == false)'
+      - run: brew audit --strict --online maralski/tap/dory2-metal maralski/tap/dramatis
+      - name: The published files have the checksums of the formulas
+        run: brew fetch maralski/tap/dory2-metal maralski/tap/dramatis
+      - name: The formulas have the newest releases
+        run: brew livecheck --json maralski/tap/dory2-metal maralski/tap/dramatis | tee /dev/stderr | jq -e 'length > 0 and all(.version.outdated == false)'
   homebrew:
     needs: formula
     strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15] } }
@@ -27,8 +27,9 @@ jobs:
     steps:
       - if: github.ref != 'refs/heads/main'                         # otherwise Homebrew fetches the tap itself, as it does for users
         uses: Homebrew/actions/setup-homebrew@main
-      - run: brew install maralski/tap/dory2-metal
-      - run: brew test maralski/tap/dory2-metal
+      - run: brew install maralski/tap/dory2-metal maralski/tap/dramatis
+      - run: brew test maralski/tap/dory2-metal maralski/tap/dramatis
       - run: dory --version && dory info && codesign --verify --strict "$(brew --prefix dory2-metal)/bin/dory"
+      - run: dramatis --version && codesign --verify --strict "$(brew --prefix dramatis)/bin/dramatis"
       - name: Notarized by Apple
-        run: spctl --assess --type open --context context:primary-signature -v "$(brew --prefix dory2-metal)/bin/dory"
+        run: spctl --assess --type open --context context:primary-signature -v "$(brew --prefix dory2-metal)/bin/dory" "$(brew --prefix dramatis)/bin/dramatis"
