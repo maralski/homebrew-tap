@@ -14,7 +14,7 @@ jobs:
       - uses: Homebrew/actions/setup-homebrew@main
       - run: brew style maralski/tap
       - run: brew readall --os=all --arch=all maralski/tap
-      - run: brew audit --strict --online maralski/tap/dory2-metal
+      - run: brew audit --strict --online --except=version maralski/tap/dory2-metal   # which finds the version redundant, but Homebrew before 6.0.14 needs it
       - name: The published file has the checksum of the formula
         run: brew fetch maralski/tap/dory2-metal
       - name: The newest releases are offered
