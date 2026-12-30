@@ -30,6 +30,7 @@ jobs:
       - run: brew install maralski/tap/dory2-metal && brew install --cask maralski/tap/dramatis
       - run: brew test maralski/tap/dory2-metal
       - run: brew audit --cask --strict --online maralski/tap/dramatis   # not on Linux: Homebrew fails to load casks for macOS there
+        env: { HOMEBREW_GITHUB_API_TOKEN: "${{ github.token }}" }        # without it, all of GitHub's Macs with the same address share 60 requests an hour
       - run: dory --version && dory info && codesign --verify --strict "$(brew --prefix dory2-metal)/bin/dory"
       - run: dramatis --version && codesign --verify --deep --strict /Applications/Dramatis.app
       - name: Notarized by Apple
