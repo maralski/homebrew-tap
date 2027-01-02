@@ -1,9 +1,9 @@
 class PiMedia < Formula
   desc "Discover movies and TV, manage a library and track aria2 jobs in Pi"
   homepage "https://github.com/maralski/pi-media"
-  url "https://github.com/maralski/pi-media/releases/download/v0.5.0/pi-media-0.5.0-macos-arm64.zip"
-  version "0.5.0"
-  sha256 "353a5fb5d425f96f7f0c848e830aa2cb641fbec3f6bdadf36e8cc12a8c194f63"
+  url "https://github.com/maralski/pi-media/releases/download/v0.6.0/pi-media-0.6.0-macos-arm64.zip"
+  version "0.6.0"
+  sha256 "980f3a3f8ae21146e5b18bb3afe56a1158bdbec29be067a791bb630dc7cd351f"
 
   depends_on arch: :arm64
   depends_on macos: :sonoma
